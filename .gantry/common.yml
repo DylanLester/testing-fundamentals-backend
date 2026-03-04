@@ -1,0 +1,12 @@
+owner: 'testing-fundamentals-backend'
+prodAccountId: '862147277243'
+service: 'testing-fundamentals-backend'
+
+image: '{{values "prodAccountId"}}.dkr.ecr.ap-southeast-2.amazonaws.com/{{values "service"}}:{{.BuildID}}'
+
+# TODO: enable Datadog agent
+# https://backstage.myseek.xyz/docs/default/component/gantry/v1/reference/resources/service/#datadogSecretId
+# datadogSecretId: arn:aws:secretsmanager:ap-southeast-2:<aws-account-id>:secret:<secret-name>
+
+tags:
+  # seek:system:name: 'TODO: https://rfc.skinfra.xyz/RFC051-AWS-Tagging-Standard.html#tagging-schema'

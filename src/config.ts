@@ -1,0 +1,67 @@
+import { Env } from 'skuba-dive';
+
+interface Config {
+  deployment: Deployment;
+
+  logLevel: string;
+  name: string;
+  version: string;
+
+  metricsServer: string | null;
+  port: number | null;
+}
+
+type Deployment = (typeof deployments)[number];
+
+const dev = 'sbiz-dev';
+const prod = 'sbiz-prod';
+
+const deployments = ['local', 'test', dev, prod] as const;
+
+const deployment = Env.oneOf(deployments)('DEPLOYMENT');
+
+/* istanbul ignore next: config verification makes more sense in a smoke test */
+const configs: Record<Deployment, () => Omit<Config, 'deployment'>> = {
+  local: () => ({
+    logLevel: 'debug',
+    name: 'testing-fundamentals-backend',
+    version: 'local',
+
+    metricsServer: null,
+    port: null,
+  }),
+
+  test: () => ({
+    logLevel: 'debug',
+    name: 'testing-fundamentals-backend',
+    version: 'test',
+
+    metricsServer: null,
+    port: null,
+  }),
+
+  [dev]: () => ({
+    ...configs[prod](),
+
+    logLevel: 'debug',
+    name: Env.string('SERVICE'),
+    version: Env.string('VERSION'),
+
+    metricsServer: 'localhost',
+    port: Env.nonNegativeInteger('PORT'),
+  }),
+
+  [prod]: () => ({
+    logLevel: 'info',
+    name: Env.string('SERVICE'),
+    version: Env.string('VERSION'),
+
+    metricsServer: 'localhost',
+    port: Env.nonNegativeInteger('PORT'),
+  }),
+};
+
+export const config: Config = {
+  ...configs[deployment](),
+  deployment,
+};

@@ -1,0 +1,67 @@
+{
+  "name": "@seek/testing-fundamentals-backend",
+  "private": true,
+  "license": "UNLICENSED",
+  "imports": {
+    "#src/*": {
+      "@seek/testing-fundamentals-backend/source": "./src/*",
+      "default": "./lib/*"
+    }
+  },
+  "scripts": {
+    "build": "skuba build",
+    "format": "skuba format",
+    "lint": "skuba lint",
+    "start": "skuba start --port 24274",
+    "start:debug": "pnpm --silent start --inspect-brk",
+    "test": "skuba test",
+    "test:ci": "skuba test --coverage",
+    "test:watch": "skuba test --watch"
+  },
+  "dependencies": {
+    "@koa/bodyparser": "^6.0.0",
+    "@koa/router": "15.3.0",
+    "@opentelemetry/api": "^1.9.0",
+    "@opentelemetry/core": "~2.5.0",
+    "@opentelemetry/exporter-trace-otlp-grpc": "~0.211.0",
+    "@opentelemetry/instrumentation-aws-sdk": "^0.66.0",
+    "@opentelemetry/instrumentation-http": "~0.211.0",
+    "@opentelemetry/propagator-b3": "^2.0.0",
+    "@opentelemetry/sdk-node": "~0.211.0",
+    "@seek/logger": "^11.1.0",
+    "better-sqlite3": "^12.6.2",
+    "hot-shots": "^13.0.0",
+    "koa": "^3.0.1",
+    "koa-compose": "^4.1.0",
+    "seek-datadog-custom-metrics": "^6.0.0",
+    "seek-koala": "^7.1.0",
+    "skuba-dive": "^4.0.1",
+    "zod": "^4.3.5"
+  },
+  "devDependencies": {
+    "@koa/cors": "^5.0.0",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/chance": "^1.1.3",
+    "@types/co-body": "^6.1.3",
+    "@types/koa": "^3.0.0",
+    "@types/koa__cors": "^5.0.1",
+    "@types/node": "^22.13.10",
+    "@types/supertest": "^6.0.0",
+    "chance": "^1.1.8",
+    "mockdate": "^3.0.5",
+    "pino-pretty": "^13.0.0",
+    "skuba": "^14.1.1",
+    "supertest": "^7.0.0",
+    "tsx": "^4.21.0"
+  },
+  "packageManager": "pnpm@10.28.2",
+  "engines": {
+    "node": ">=24"
+  },
+  "skuba": {
+    "entryPoint": "src/app.ts",
+    "template": "koa-rest-api",
+    "type": "application",
+    "version": "14.1.1"
+  }
+}

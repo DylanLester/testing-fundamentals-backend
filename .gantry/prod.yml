@@ -1,0 +1,8 @@
+deployment: sbiz-prod
+env: production
+
+minInstanceCount: 3
+maxInstanceCount: 10
+
+openTelemetry:
+  enabled: true

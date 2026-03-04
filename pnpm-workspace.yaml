@@ -1,0 +1,36 @@
+ignorePatchFailures: false
+
+ignoredBuiltDependencies:
+  - '@ast-grep/lang-json'
+  - protobufjs
+  - unix-dgram
+  - unrs-resolver
+
+minimumReleaseAge: 4320
+
+minimumReleaseAgeExclude:
+  - '@seek/*'
+  - '@skuba-lib/*'
+  - eslint-config-seek
+  - eslint-config-skuba
+  - eslint-plugin-skuba
+  - skuba
+  - skuba-dive
+  - tsconfig-seek
+
+onlyBuiltDependencies:
+  - better-sqlite3
+  - esbuild
+
+packageManagerStrictVersion: true
+
+publicHoistPattern:
+  - '@eslint/*'
+  - '@types*'
+  - eslint
+  - eslint-config-skuba
+  - prettier
+  - esbuild
+  - jest
+  - tsconfig-seek
+  - typescript

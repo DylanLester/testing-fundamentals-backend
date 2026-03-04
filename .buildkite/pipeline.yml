@@ -1,0 +1,110 @@
+agents:
+  queue: business-prod:graviton
+
+configs:
+  plugins:
+    - &docker-ecr-cache
+      seek-oss/docker-ecr-cache#v2.2.1: &docker-ecr-cache-defaults
+        cache-on:
+          - package.json#.packageManager
+          - pnpm-lock.yaml
+          - pnpm-workspace.yaml
+        dockerfile: Dockerfile.dev-deps
+        secrets:
+          - id=npm,src=/var/lib/buildkite-agent/.npmrc
+          - NPM_TOKEN
+
+  base-steps:
+    - &deploy
+      concurrency: 1
+      retry:
+        manual:
+          # Only use this if you need to roll back a deployment ASAP.
+          # Always follow up with a proper revert or fix in Git history.
+          permit_on_passed: true
+
+steps:
+  - label: 🧖‍♀️ Warm Prod
+    command: ':'
+    env:
+      GET_NPM_TOKEN: please
+    key: warm-prod
+    plugins:
+      - seek-oss/docker-ecr-cache#v2.2.1:
+          <<: *docker-ecr-cache-defaults
+          skip-pull-from-cache: true
+
+  - label: 🧪 Test & Lint
+    commands:
+      - echo '--- pnpm install --offline'
+      - pnpm install --offline
+      - echo '+++ pnpm test:ci'
+      - pnpm test:ci
+      - echo '--- pnpm lint'
+      - pnpm lint
+    depends_on: warm-prod
+    env:
+      GET_GITHUB_TOKEN: please
+      GET_NPM_TOKEN: please
+    plugins:
+      - *docker-ecr-cache
+      - docker-compose#v5.12.1:
+          environment:
+            - GITHUB_API_TOKEN
+          mount-buildkite-agent: true
+          propagate-environment: true
+          run: app
+    timeout_in_minutes: 10
+
+  - label: 📦 Build & Package
+    depends_on: warm-prod
+    env:
+      GET_NPM_TOKEN: please
+    plugins:
+      - *docker-ecr-cache
+      - seek-jobs/gantry#v4.0.0:
+          command: build
+          file: gantry.build.yml
+          region: ap-southeast-2
+          values: .gantry/common.yml
+
+  - wait
+  - block: 🙋🏻‍♀️ Deploy Dev
+    branches: '!${BUILDKITE_PIPELINE_DEFAULT_BRANCH}'
+
+  - <<: *deploy
+    agents:
+      queue: business-dev:graviton
+    label: 🤞 Deploy Dev
+    concurrency_group: testing-fundamentals-backend/deploy/gantry/sbiz-dev
+    env:
+      DD_DEPLOYMENT_ENVIRONMENT: development
+      DD_DEPLOYMENT_SERVICE: testing-fundamentals-backend
+    key: deploy-dev
+    plugins:
+      - seek-jobs/gantry#v4.0.0:
+          command: apply
+          environment: sbiz-dev
+          file: gantry.apply.yml
+          region: ap-southeast-2
+          values:
+            - .gantry/common.yml
+            - .gantry/dev.yml
+
+  - <<: *deploy
+    label: 🚀 Deploy Prod
+    branches: ${BUILDKITE_PIPELINE_DEFAULT_BRANCH}
+    concurrency_group: testing-fundamentals-backend/deploy/gantry/sbiz-prod
+    depends_on: deploy-dev
+    env:
+      DD_DEPLOYMENT_ENVIRONMENT: production
+      DD_DEPLOYMENT_SERVICE: testing-fundamentals-backend
+    plugins:
+      - seek-jobs/gantry#v4.0.0:
+          command: apply
+          environment: sbiz-prod
+          file: gantry.apply.yml
+          region: ap-southeast-2
+          values:
+            - .gantry/common.yml
+            - .gantry/prod.yml
